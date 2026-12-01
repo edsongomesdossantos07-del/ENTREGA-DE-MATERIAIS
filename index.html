@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Entrega de Materiais</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .stat-card strong {
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-top: 4px;
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .qty-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .qty-group input {
+      flex: 2;
+    }
+
+    .qty-group select {
+      flex: 1;
+      min-width: 80px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filters input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+      th:nth-child(4),
+      td:nth-child(4) {
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📦 Controle de Entrega de Materiais</h1>
+        <p>Registre e acompanhe os itens entregues para cada pessoa</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="exportarCSV()">📥 Exportar CSV</button>
+        <button class="btn btn-danger" onclick="limparTudo()">🗑️ Limpar Tudo</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <span>Total de Entregas</span>
+        <strong id="statEntregas">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Total de Itens Entregues</span>
+        <strong id="statItens">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Pessoas Atendidas</span>
+        <strong id="statPessoas">0</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="formTitulo">Nova Entrega</h2>
+      <form id="entregaForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="material">Nome do Material *</label>
+            <input type="text" id="material" placeholder="Ex: Luva de proteção, Cabo HDMI..." required />
+          </div>
+
+          <div class="field">
+            <label for="quantidade">Quantidade *</label>
+            <div class="qty-group">
+              <input type="number" id="quantidade" min="1" step="any" value="1" required />
+              <select id="unidade">
+                <option value="un.">un.</option>
+                <option value="cx.">cx.</option>
+                <option value="pct.">pct.</option>
+                <option value="par">par</option>
+                <option value="kg">kg</option>
+                <option value="m">m</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pessoa">Entregue para (Nome) *</label>
+            <input type="text" id="pessoa" placeholder="Ex: João Silva" required />
+          </div>
+
+          <div class="field">
+            <label for="data">Data da Entrega *</label>
+            <input type="date" id="data" required />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btnSalvar">Registrar Entrega</button>
+          <button type="button" class="btn" id="btnCancelar" style="display: none;" onclick="cancelarEdicao()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Histórico de Entregas</h2>
+      <div class="filters">
+        <input type="text" id="buscaTexto" placeholder="🔍 Buscar por material ou nome da pessoa..." oninput="renderizar()" />
+        <input type="date" id="buscaData" onchange="renderizar()" style="max-width: 190px;" />
+        <button class="btn" onclick="limparFiltros()">Limpar Filtros</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Quantidade</th>
+              <th>Entregue para</th>
+              <th>Data</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaEntregas"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display: none;">
+        Nenhuma entrega encontrada. Cadastre o primeiro registro acima!
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "controle_entregas_materiais_v1";
+    let entregas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const form = document.getElementById("entregaForm");
+    const editIdInput = document.getElementById("editId");
+    const materialInput = document.getElementById("material");
+    const quantidadeInput = document.getElementById("quantidade");
+    const unidadeInput = document.getElementById("unidade");
+    const pessoaInput = document.getElementById("pessoa");
+    const dataInput = document.getElementById("data");
+
+    function definirDataHoje() {
+      const hoje = new Date();
+      const offset = hoje.getTimezoneOffset();
+      const localDate = new Date(hoje.getTime() - offset * 60 * 1000);
+      dataInput.value = localDate.toISOString().split("T")[0];
+    }
+
+    function salvarLocalStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entregas));
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return "";
+      const [ano, mes, dia] = dataISO.split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const registro = {
+        id: editIdInput.value || Date.now().toString(),
+        material: materialInput.value.trim(),
+        quantidade: Number(quantidadeInput.value),
+        unidade: unidadeInput.value,
+        pessoa: pessoaInput.value.trim(),
+        data: dataInput.value
+      };
+
+      if (editIdInput.value) {
+        const index = entregas.findIndex((item) => item.id === editIdInput.value);
+        if (index !== -1) entregas[index] = registro;
+        cancelarEdicao();
+      } else {
+        entregas.unshift(registro);
+        form.reset();
+        quantidadeInput.value = 1;
+        definirDataHoje();
+      }
+
+      salvarLocalStorage();
+      renderizar();
+    });
+
+    function editarEntrega(id) {
+      const item = entregas.find((e) => e.id === id);
+      if (!item) return;
+
+      editIdInput.value = item.id;
+      materialInput.value = item.material;
+      quantidadeInput.value = item.quantidade;
+      unidadeInput.value = item.unidade;
+      pessoaInput.value = item.pessoa;
+      dataInput.value = item.data;
+
+      document.getElementById("formTitulo").textContent = "Editar Entrega";
+      document.getElementById("btnSalvar").textContent = "Salvar Alterações";
+      document.getElementById("btnCancelar").style.display = "inline-block";
+      materialInput.focus();
+    }
+
+    function cancelarEdicao() {
+      editIdInput.value = "";
+      form.reset();
+      quantidadeInput.value = 1;
+      definirDataHoje();
+      document.getElementById("formTitulo").textContent = "Nova Entrega";
+      document.getElementById("btnSalvar").textContent = "Registrar Entrega";
+      document.getElementById("btnCancelar").style.display = "none";
+    }
+
+    function excluirEntrega(id) {
+      if (!confirm("Deseja realmente excluir este registro?")) return;
+      entregas = entregas.filter((item) => item.id !== id);
+      salvarLocalStorage();
+      renderizar();
+    }
+
+    function limparFiltros() {
+      document.getElementById("buscaTexto").value = "";
+      document.getElementById("buscaData").value = "";
+      renderizar();
+    }
+
+    function limparTudo() {
+      if (entregas.length === 0) return;
+      if (!confirm("Tem certeza que deseja apagar TODOS os registros?")) return;
+      entregas = [];
+      salvarLocalStorage();
+      renderizar();
+    }
+
+    function atualizarEstatisticas() {
+      document.getElementById("statEntregas").textContent = entregas.length;
+      const totalItens = entregas.reduce((acc, item) => acc + Number(item.quantidade), 0);
+      document.getElementById("statItens").textContent = totalItens;
+      const pessoasUnicas = new Set(entregas.map((item) => item.pessoa.toLowerCase()));
+      document.getElementById("statPessoas").textContent = pessoasUnicas.size;
+    }
+
+    function renderizar() {
+      const texto = document.getElementById("buscaTexto").value.toLowerCase().trim();
+      const dataFiltro = document.getElementById("buscaData").value;
+
+      const filtrados = entregas.filter((item) => {
+        const bateTexto =
+          item.material.toLowerCase().includes(texto) ||
+          item.pessoa.toLowerCase().includes(texto);
+        const bateData = !dataFiltro || item.data === dataFiltro;
+        return bateTexto && bateData;
+      });
+
+      const tbody = document.getElementById("listaEntregas");
+      const emptyState = document.getElementById("emptyState");
+      tbody.innerHTML = "";
+
+      if (filtrados.length === 0) {
+        emptyState.style.display = "block";
+      } else {
+        emptyState.style.display = "none";
+        filtrados.forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHTML(item.material)}</strong></td>
+            <td><span class="badge">${item.quantidade} ${escapeHTML(item.unidade)}</span></td>
+            <td>${escapeHTML(item.pessoa)}</td>
+            <td>${formatarDataBR(item.data)}</td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn btn-sm" onclick="editarEntrega('${item.id}')">Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="excluirEntrega('${item.id}')">Excluir</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      atualizarEstatisticas();
+    }
+
+    function exportarCSV() {
+      if (entregas.length === 0) {
+        alert("Não há registros para exportar.");
+        return;
+      }
+
+      const cabecalho = ["Material", "Quantidade", "Unidade", "Entregue para", "Data"];
+      const linhas = entregas.map((item) => [
+        `"${item.material.replace(/"/g, '""')}"`,
+        item.quantidade,
+        `"${item.unidade}"`,
+        `"${item.pessoa.replace(/"/g, '""')}"`,
+        formatarDataBR(item.data)
+      ]);
+
+      const csvContent =
+        "\uFEFF" +
+        [cabecalho.join(";"), ...linhas.map((l) => l.join(";"))].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `entregas_materiais_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (tag) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[tag]));
+    }
+
+    definirDataHoje();
+    renderizar();
+  </script>
+</body>
+</html>
